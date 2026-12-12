@@ -1,0 +1,1155 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>بيئة التعلم بالواقع المعزز - المتاحف والمعارض</title>
+
+<script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
+
+<style>
+* {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+    margin: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    font-family: Arial, sans-serif;
+    background: #101827;
+    color: white;
+}
+
+button {
+    font-family: inherit;
+    cursor: pointer;
+    border: none;
+}
+
+#startScreen {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    text-align: center;
+    background: linear-gradient(145deg, #10243b, #07111e);
+}
+
+.start-card {
+    width: 100%;
+    max-width: 480px;
+    padding: 25px;
+    border: 1px solid #36516d;
+    border-radius: 18px;
+    background: #172b40;
+}
+
+.start-card h1 {
+    color: #f5d58a;
+    line-height: 1.6;
+}
+
+.start-card p {
+    color: #d4dfeb;
+    line-height: 2;
+}
+
+.primary-button {
+    width: 100%;
+    padding: 15px;
+    margin-top: 12px;
+    border-radius: 10px;
+    color: white;
+    background: #0d9488;
+    font-size: 16px;
+    font-weight: bold;
+}
+
+#app {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: #000;
+}
+
+#arScene {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+}
+
+#topBar {
+    position: fixed;
+    top: 0;
+    right: 0;
+    left: 0;
+    z-index: 20;
+    padding: 12px;
+    background: rgba(5, 15, 25, .82);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+#topBar h3 {
+    margin: 0;
+    font-size: 14px;
+    color: #f5d58a;
+    text-align: center;
+}
+
+.small-button {
+    padding: 9px 12px;
+    border-radius: 8px;
+    color: white;
+    background: #29445d;
+}
+
+#status {
+    position: fixed;
+    top: 58px;
+    right: 10px;
+    left: 10px;
+    z-index: 20;
+    padding: 9px;
+    text-align: center;
+    font-size: 12px;
+    border-radius: 8px;
+    background: rgba(0,0,0,.72);
+}
+
+#bottomPanel {
+    position: fixed;
+    bottom: 0;
+    right: 0;
+    left: 0;
+    z-index: 30;
+    padding: 12px;
+    background: rgba(7, 19, 32, .94);
+    border-radius: 16px 16px 0 0;
+}
+
+#selectedName {
+    color: #f5d58a;
+    text-align: center;
+    font-weight: bold;
+    margin-bottom: 10px;
+}
+
+.model-selector {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 6px;
+    margin-bottom: 9px;
+}
+
+.model-button {
+    padding: 9px 5px;
+    border-radius: 8px;
+    color: white;
+    background: #29445d;
+    font-size: 12px;
+}
+
+.model-button.active {
+    background: #0d9488;
+    outline: 1px solid #8de3d8;
+}
+
+.controls {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 7px;
+}
+
+.control-button {
+    padding: 10px 4px;
+    border-radius: 8px;
+    color: white;
+    background: #28445f;
+    font-size: 12px;
+}
+
+.secondary-controls {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 7px;
+    margin-top: 8px;
+}
+
+#instructions {
+    margin-top: 9px;
+    color: #b9c8d8;
+    font-size: 11px;
+    line-height: 1.7;
+    text-align: center;
+}
+
+#infoPanel {
+    display: none;
+    position: fixed;
+    z-index: 50;
+    top: 95px;
+    right: 12px;
+    left: 12px;
+    max-height: 42vh;
+    overflow-y: auto;
+    padding: 17px;
+    border-radius: 13px;
+    background: rgba(12, 29, 46, .97);
+    border: 1px solid #58718a;
+    line-height: 1.9;
+}
+
+#infoPanel h3,
+.activity-card h3 {
+    color: #f5d58a;
+    margin-top: 0;
+}
+
+#activityModal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    background: rgba(0,0,0,.82);
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+}
+
+.activity-card {
+    width: 100%;
+    max-width: 480px;
+    padding: 22px;
+    border-radius: 15px;
+    background: #172b40;
+    line-height: 1.9;
+}
+
+.answer-button {
+    display: block;
+    width: 100%;
+    padding: 12px;
+    margin: 8px 0;
+    text-align: right;
+    border-radius: 8px;
+    background: #29445d;
+    color: white;
+}
+
+#feedback {
+    margin-top: 12px;
+    font-weight: bold;
+}
+
+#loadingMessage {
+    position: fixed;
+    z-index: 25;
+    top: 45%;
+    right: 15px;
+    left: 15px;
+    text-align: center;
+    padding: 15px;
+    border-radius: 10px;
+    background: rgba(0,0,0,.8);
+}
+
+#arScene a-scene {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+}
+
+@media (max-height: 650px) {
+    #bottomPanel {
+        padding: 7px;
+    }
+
+    .control-button {
+        padding: 7px 3px;
+        font-size: 11px;
+    }
+
+    #instructions {
+        margin-top: 5px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<!-- شاشة البداية -->
+<section id="startScreen">
+    <div class="start-card">
+        <h1>بيئة التعلم بالواقع المعزز</h1>
+        <h2>مقرر المتاحف والمعارض</h2>
+
+        <p>
+            وجّه كاميرا الهاتف إلى كود QR الخاص بالمجسم.
+            سيظهر المجسم المرتبط بالعلامة.
+        </p>
+
+        <p>
+            اسمح للمتصفح باستخدام الكاميرا عند طلب الإذن.
+            تأكد من وضوح العلامة والإضاءة.
+        </p>
+
+        <button class="primary-button" onclick="startAR()">
+            تشغيل الكاميرا وبدء الاستكشاف
+        </button>
+    </div>
+</section>
+
+<!-- التطبيق -->
+<main id="app">
+
+    <header id="topBar">
+        <button class="small-button" onclick="stopAR()">إنهاء</button>
+        <h3>الواقع المعزز - المتاحف والمعارض</h3>
+        <button class="small-button" onclick="toggleInfo()">المعلومات</button>
+    </header>
+
+    <div id="status">في انتظار تشغيل الكاميرا...</div>
+
+    <div id="arScene"></div>
+
+    <div id="loadingMessage">
+        جارٍ تهيئة الكاميرا...
+    </div>
+
+    <!-- معلومات المجسم -->
+    <section id="infoPanel">
+        <h3 id="infoTitle">معلومات المجسم</h3>
+        <p id="infoDescription"></p>
+        <button class="primary-button" onclick="closeInfo()">إغلاق</button>
+    </section>
+
+    <!-- لوحة التحكم -->
+    <section id="bottomPanel">
+
+        <div id="selectedName">لم يتم اكتشاف علامة بعد</div>
+
+        <div class="model-selector">
+            <button class="model-button" onclick="selectModel(0)">أمنحتب الثاني</button>
+            <button class="model-button" onclick="selectModel(1)">أهرامات الجيزة</button>
+            <button class="model-button" onclick="selectModel(2)">كليوباترا</button>
+            <button class="model-button" onclick="selectModel(3)">العمود المصري</button>
+        </div>
+
+        <div class="controls">
+            <button class="control-button" onclick="rotateModel('y',-15)">↶ دوران أفقي</button>
+            <button class="control-button" onclick="rotateModel('x',-15)">↑ لأعلى</button>
+            <button class="control-button" onclick="rotateModel('x',15)">↓ لأسفل</button>
+
+            <button class="control-button" onclick="rotateModel('y',15)">↷ دوران أفقي</button>
+            <button class="control-button" onclick="rotateModel('z',-15)">↺ إمالة يسار</button>
+            <button class="control-button" onclick="rotateModel('z',15)">↻ إمالة يمين</button>
+
+            <button class="control-button" onclick="scaleModel(1.2)">تكبير +</button>
+            <button class="control-button" onclick="scaleModel(0.8)">تصغير −</button>
+            <button class="control-button" onclick="resetModel()">إعادة الضبط</button>
+        </div>
+
+        <div class="secondary-controls">
+            <button class="control-button" onclick="toggleInfo()">معلومات المجسم</button>
+            <button class="control-button" onclick="openActivity()">النشاط التعليمي</button>
+        </div>
+
+        <div id="instructions">
+            وجّه الكاميرا إلى علامة QR لإظهار المجسم.
+            اسحب بإصبع واحد للتدوير أفقيًا ورأسيًا.
+            استخدم إصبعين للتكبير والتصغير، ولفهما لإمالة المجسم.
+        </div>
+    </section>
+</main>
+
+<!-- نافذة النشاط -->
+<div id="activityModal">
+    <div class="activity-card">
+        <h3 id="activityTitle">النشاط التعليمي</h3>
+        <p id="activityQuestion"></p>
+        <div id="activityAnswers"></div>
+        <div id="feedback"></div>
+        <button class="primary-button" onclick="closeActivity()">إغلاق النشاط</button>
+    </div>
+</div>
+
+<script>
+
+/* =====================================
+   بيانات المجسمات
+   ترتيبها يطابق ترتيب علامات QR
+===================================== */
+
+const models = [
+    {
+        id: "amenhotep",
+        name: "أمنحتب الثاني",
+        url: "https://raw.githubusercontent.com/doahmed123/my-project1/main/amenhotep_ii.glb",
+        description:
+            "يمثل المجسم الملك أمنحتب الثاني من ملوك الأسرة الثامنة عشرة. يمكن ملاحظة الهيئة العامة للتمثال وتفاصيله البصرية والعلاقات المكانية بين أجزائه.",
+        question:
+            "ما المهارة التي تساعدك على التعرف على موضع أجزاء التمثال بالنسبة إلى بعضها؟",
+        answers: [
+            "إدراك العلاقات المكانية",
+            "تمييز الألوان فقط",
+            "حفظ أسماء القطع"
+        ],
+        correct: 0
+    },
+
+    {
+        id: "pyramids",
+        name: "مجمع أهرامات الجيزة",
+        url: "https://raw.githubusercontent.com/doahmed123/my-project1/main/giza_pyramid_complex_from_civilization_vi.glb",
+        description:
+            "يوضح المجسم التكوين المكاني لمجمع الأهرامات، ويساعد المتعلم على إدراك العلاقات بين الأهرامات ومكونات الموقع من منظور ثلاثي الأبعاد.",
+        question:
+            "عند مشاهدة المجمع من زاوية مختلفة، ما المهارة التي تستخدمها لفهم تغير المظهر المكاني؟",
+        answers: [
+            "أخذ المنظور المكاني",
+            "التذكر اللفظي",
+            "التصنيف اللغوي"
+        ],
+        correct: 0
+    },
+
+    {
+        id: "cleopatra",
+        name: "كليوباترا",
+        url: "https://raw.githubusercontent.com/doahmed123/my-project1/main/cleopatra_-_egyptian_queen.glb",
+        description:
+            "يمثل المجسم الملكة كليوباترا، ويمكن للمتعلم فحص الهيئة والتفاصيل وملاحظة شكل المجسم من زوايا واتجاهات مختلفة.",
+        question:
+            "ما الإجراء الذي يساعدك على فحص الجوانب المختلفة للمجسم؟",
+        answers: [
+            "تدوير المجسم",
+            "إغلاق العرض",
+            "إخفاء المجسم"
+        ],
+        correct: 0
+    },
+
+    {
+        id: "column",
+        name: "العمود المصري المزخرف",
+        url: "https://raw.githubusercontent.com/doahmed123/my-project1/main/egyptian_column_with_painting.glb",
+        description:
+            "يعرض المجسم نموذجًا لعمود مصري مزخرف. يمكن ملاحظة امتداده الرأسي وتفاصيله الزخرفية والعلاقة بين أجزائه المختلفة.",
+        question:
+            "أي مهارة تساعد على فهم شكل العمود عند النظر إليه من اتجاهات مختلفة؟",
+        answers: [
+            "التصور والتحويل المكاني",
+            "القراءة السريعة",
+            "الحفظ اللفظي"
+        ],
+        correct: 0
+    }
+];
+
+/* =====================================
+   متغيرات التطبيق
+===================================== */
+
+let scene = null;
+let arSystem = null;
+let isStarted = false;
+let startButtonBusy = false;
+
+let selectedIndex = -1;
+let targetEntities = [];
+let targetVisible = [false, false, false, false];
+
+let activePointers = new Map();
+let lastPinchDistance = 0;
+let lastPinchAngle = 0;
+
+/* =====================================
+   مكون ضبط حجم المجسم
+===================================== */
+
+AFRAME.registerComponent("fit-model", {
+    schema: {
+        target: { type: "number", default: 0.45 }
+    },
+
+    init: function() {
+        this.el.addEventListener("model-loaded", () => {
+            const object = this.el.getObject3D("mesh");
+            if (!object) return;
+
+            const box = new THREE.Box3().setFromObject(object);
+            const size = new THREE.Vector3();
+
+            box.getSize(size);
+
+            const maxDimension = Math.max(
+                size.x,
+                size.y,
+                size.z
+            );
+
+            if (!isFinite(maxDimension) || maxDimension <= 0) {
+                return;
+            }
+
+            const factor = this.data.target / maxDimension;
+
+            this.el.object3D.scale.set(
+                factor,
+                factor,
+                factor
+            );
+
+            const center = new THREE.Vector3();
+            box.getCenter(center);
+
+            object.position.x -= center.x;
+            object.position.y -= center.y;
+            object.position.z -= center.z;
+
+            console.log("Model normalized:", this.el.id);
+        });
+
+        this.el.addEventListener("model-error", event => {
+            console.error("Model error:", this.el.id, event);
+            setStatus("تعذر تحميل المجسم: " + this.el.id);
+        });
+    }
+});
+
+/* =====================================
+   إنشاء مشهد MindAR
+===================================== */
+
+function createScene() {
+    const container = document.getElementById("arScene");
+
+    container.innerHTML = `
+      <a-scene
+        id="mainScene"
+        mindar-image="
+          imageTargetSrc: ./targets.mind;
+          autoStart: false;
+          uiLoading: no;
+          uiScanning: no;
+          uiError: no;
+          maxTrack: 4;
+        "
+        color-space="sRGB"
+        renderer="
+          colorManagement: true;
+          physicallyCorrectLights: true;
+          antialias: true;
+          alpha: true;
+        "
+        vr-mode-ui="enabled: false"
+        device-orientation-permission-ui="enabled: false"
+      >
+
+        <a-assets timeout="30000">
+          <a-asset-item id="assetAmenhotep" src="${models[0].url}"></a-asset-item>
+          <a-asset-item id="assetPyramids" src="${models[1].url}"></a-asset-item>
+          <a-asset-item id="assetCleopatra" src="${models[2].url}"></a-asset-item>
+          <a-asset-item id="assetColumn" src="${models[3].url}"></a-asset-item>
+        </a-assets>
+
+        <!-- العلامة الأولى: أمنحتب الثاني -->
+        <a-entity id="target0" mindar-image-target="targetIndex: 0">
+          <a-entity id="model0" class="ar-model" position="0 0 0">
+            <a-gltf-model src="#assetAmenhotep" fit-model="target: 0.45"></a-gltf-model>
+          </a-entity>
+        </a-entity>
+
+        <!-- العلامة الثانية: الأهرامات -->
+        <a-entity id="target1" mindar-image-target="targetIndex: 1">
+          <a-entity id="model1" class="ar-model" position="0 0 0">
+            <a-gltf-model src="#assetPyramids" fit-model="target: 0.45"></a-gltf-model>
+          </a-entity>
+        </a-entity>
+
+        <!-- العلامة الثالثة: كليوباترا -->
+        <a-entity id="target2" mindar-image-target="targetIndex: 2">
+          <a-entity id="model2" class="ar-model" position="0 0 0">
+            <a-gltf-model src="#assetCleopatra" fit-model="target: 0.45"></a-gltf-model>
+          </a-entity>
+        </a-entity>
+
+        <!-- العلامة الرابعة: العمود المصري -->
+        <a-entity id="target3" mindar-image-target="targetIndex: 3">
+          <a-entity id="model3" class="ar-model" position="0 0 0">
+            <a-gltf-model src="#assetColumn" fit-model="target: 0.45"></a-gltf-model>
+          </a-entity>
+        </a-entity>
+
+        <a-camera
+          id="arCamera"
+          position="0 0 0"
+          look-controls="enabled: false">
+        </a-camera>
+
+      </a-scene>
+    `;
+
+    scene = document.getElementById("mainScene");
+
+    targetEntities = [
+        document.getElementById("target0"),
+        document.getElementById("target1"),
+        document.getElementById("target2"),
+        document.getElementById("target3")
+    ];
+
+    registerTargetEvents();
+}
+
+/* =====================================
+   ربط كل علامة بالمجسم الخاص بها
+===================================== */
+
+function registerTargetEvents() {
+    targetEntities.forEach((target, index) => {
+
+        target.addEventListener("targetFound", () => {
+            targetVisible[index] = true;
+            selectedIndex = index;
+
+            updateSelectedModel();
+
+            setStatus("تم اكتشاف العلامة: " + models[index].name);
+
+            console.log("Target found:", index);
+        });
+
+        target.addEventListener("targetLost", () => {
+            targetVisible[index] = false;
+
+            if (selectedIndex === index) {
+                const anotherVisible = targetVisible.findIndex(
+                    value => value === true
+                );
+
+                if (anotherVisible >= 0) {
+                    selectedIndex = anotherVisible;
+                    updateSelectedModel();
+
+                    setStatus(
+                        "تم اكتشاف علامة: " +
+                        models[anotherVisible].name
+                    );
+                } else {
+                    selectedIndex = -1;
+
+                    document.getElementById("selectedName").textContent =
+                        "وجّه الكاميرا إلى كود QR";
+
+                    document.querySelectorAll(".model-button").forEach(
+                        button => button.classList.remove("active")
+                    );
+
+                    setStatus("لم يتم اكتشاف أي علامة حاليًا.");
+                }
+            }
+
+            console.log("Target lost:", index);
+        });
+    });
+}
+
+/* =====================================
+   تشغيل الكاميرا وMindAR
+===================================== */
+
+async function startAR() {
+    if (isStarted || startButtonBusy) return;
+
+    startButtonBusy = true;
+
+    const startScreen = document.getElementById("startScreen");
+    const app = document.getElementById("app");
+    const loading = document.getElementById("loadingMessage");
+
+    if (!window.isSecureContext) {
+        alert("يجب تشغيل الصفحة من خلال رابط HTTPS.");
+        startButtonBusy = false;
+        return;
+    }
+
+    try {
+        startScreen.style.display = "none";
+        app.style.display = "block";
+        loading.style.display = "block";
+
+        setStatus("جارٍ تحميل ملف العلامات والمجسمات...");
+
+        createScene();
+
+        await new Promise((resolve, reject) => {
+            if (scene.hasLoaded) {
+                resolve();
+                return;
+            }
+
+            const timeout = setTimeout(() => {
+                reject(new Error("انتهت مهلة تحميل مشهد الواقع المعزز."));
+            }, 30000);
+
+            scene.addEventListener("loaded", () => {
+                clearTimeout(timeout);
+                resolve();
+            }, { once: true });
+        });
+
+        arSystem = scene.systems["mindar-image-system"];
+
+        if (!arSystem) {
+            throw new Error("لم يتم العثور على نظام MindAR.");
+        }
+
+        await arSystem.start();
+
+        isStarted = true;
+        loading.style.display = "none";
+
+        setStatus("الكاميرا تعمل. وجّهها إلى أحد أكواد QR.");
+
+        attachTouchControls();
+
+    } catch (error) {
+        console.error("AR start error:", error);
+
+        loading.style.display = "none";
+
+        setStatus(
+            "تعذر تشغيل الواقع المعزز: " +
+            (error.message || error)
+        );
+
+        alert(
+            "تعذر تشغيل الكاميرا أو ملف العلامات.\n" +
+            "تحققي من HTTPS وملف targets.mind وأذونات الكاميرا.\n\n" +
+            error.message
+        );
+
+        if (arSystem) {
+            try {
+                await arSystem.stop();
+            } catch(e) {}
+        }
+
+        app.style.display = "none";
+        startScreen.style.display = "flex";
+
+        if (scene) {
+            scene.remove();
+        }
+
+        scene = null;
+        arSystem = null;
+        targetEntities = [];
+
+    } finally {
+        startButtonBusy = false;
+    }
+}
+
+/* =====================================
+   اختيار المجسم
+===================================== */
+
+function selectModel(index) {
+    if (!models[index]) return;
+
+    selectedIndex = index;
+    updateSelectedModel();
+
+    if (targetVisible[index]) {
+        setStatus("المجسم ظاهر: " + models[index].name);
+    } else {
+        setStatus(
+            "وجّه الكاميرا إلى QR الخاص بـ " +
+            models[index].name
+        );
+    }
+}
+
+function updateSelectedModel() {
+    if (selectedIndex < 0) return;
+
+    const model = models[selectedIndex];
+
+    document.getElementById("selectedName").textContent =
+        "المجسم المحدد: " + model.name;
+
+    document.getElementById("infoTitle").textContent =
+        model.name;
+
+    document.getElementById("infoDescription").textContent =
+        model.description;
+
+    document.querySelectorAll(".model-button").forEach(
+        (button, index) => {
+            button.classList.toggle(
+                "active",
+                index === selectedIndex
+            );
+        }
+    );
+}
+
+function getSelectedEntity() {
+    if (selectedIndex < 0) return null;
+
+    return document.getElementById("model" + selectedIndex);
+}
+
+/* =====================================
+   تدوير المجسم حول المحاور الثلاثة
+   X = أعلى وأسفل
+   Y = يمين ويسار
+   Z = إمالة
+===================================== */
+
+function rotateModel(axis, degrees) {
+    const entity = getSelectedEntity();
+
+    if (!entity) {
+        setStatus("اكتشف علامة QR أولًا لاختيار المجسم.");
+        return;
+    }
+
+    if (!["x", "y", "z"].includes(axis)) return;
+
+    const rotation = entity.getAttribute("rotation");
+
+    entity.setAttribute("rotation", {
+        x: rotation.x + (axis === "x" ? degrees : 0),
+        y: rotation.y + (axis === "y" ? degrees : 0),
+        z: rotation.z + (axis === "z" ? degrees : 0)
+    });
+}
+
+/* =====================================
+   التكبير والتصغير
+===================================== */
+
+function scaleModel(factor) {
+    const entity = getSelectedEntity();
+
+    if (!entity) {
+        setStatus("اكتشف علامة QR أولًا لاختيار المجسم.");
+        return;
+    }
+
+    const current = entity.object3D.scale.x;
+
+    const next = Math.max(
+        0.2,
+        Math.min(5, current * factor)
+    );
+
+    entity.object3D.scale.set(next, next, next);
+}
+
+/* =====================================
+   إعادة ضبط المجسم
+===================================== */
+
+function resetModel() {
+    const entity = getSelectedEntity();
+
+    if (!entity) return;
+
+    entity.setAttribute("rotation", {
+        x: 0,
+        y: 0,
+        z: 0
+    });
+
+    entity.object3D.scale.set(1, 1, 1);
+}
+
+/* =====================================
+   معلومات المجسم
+===================================== */
+
+function toggleInfo() {
+    if (selectedIndex < 0) {
+        setStatus("اكتشف علامة QR أولًا.");
+        return;
+    }
+
+    const panel = document.getElementById("infoPanel");
+
+    panel.style.display =
+        panel.style.display === "block" ? "none" : "block";
+
+    updateSelectedModel();
+}
+
+function closeInfo() {
+    document.getElementById("infoPanel").style.display = "none";
+}
+
+/* =====================================
+   الأنشطة التعليمية
+===================================== */
+
+function openActivity() {
+    if (selectedIndex < 0) {
+        setStatus("اكتشف علامة QR أولًا لفتح النشاط.");
+        return;
+    }
+
+    const model = models[selectedIndex];
+
+    document.getElementById("activityTitle").textContent =
+        "نشاط: " + model.name;
+
+    document.getElementById("activityQuestion").textContent =
+        model.question;
+
+    document.getElementById("feedback").textContent = "";
+
+    const answersContainer =
+        document.getElementById("activityAnswers");
+
+    answersContainer.innerHTML = "";
+
+    model.answers.forEach((answer, index) => {
+        const button = document.createElement("button");
+
+        button.className = "answer-button";
+        button.textContent = answer;
+
+        button.onclick = () => {
+            const feedback =
+                document.getElementById("feedback");
+
+            if (index === model.correct) {
+                feedback.textContent = "إجابة صحيحة. أحسنت!";
+                feedback.style.color = "#6ee7b7";
+            } else {
+                feedback.textContent =
+                    "حاول مرة أخرى، ولاحظ المجسم من زاوية مختلفة.";
+                feedback.style.color = "#fca5a5";
+            }
+        };
+
+        answersContainer.appendChild(button);
+    });
+
+    document.getElementById("activityModal").style.display = "flex";
+}
+
+function closeActivity() {
+    document.getElementById("activityModal").style.display = "none";
+}
+
+/* =====================================
+   أدوات حساب المسافة والزاوية بين إصبعين
+===================================== */
+
+function getPointerDistance() {
+    const points = Array.from(activePointers.values());
+
+    if (points.length < 2) return 0;
+
+    const dx = points[0].x - points[1].x;
+    const dy = points[0].y - points[1].y;
+
+    return Math.sqrt(dx * dx + dy * dy);
+}
+
+function getPointerAngle() {
+    const points = Array.from(activePointers.values());
+
+    if (points.length < 2) return 0;
+
+    return Math.atan2(
+        points[1].y - points[0].y,
+        points[1].x - points[0].x
+    ) * 180 / Math.PI;
+}
+
+function normalizeAngleDifference(angle) {
+    while (angle > 180) angle -= 360;
+    while (angle < -180) angle += 360;
+    return angle;
+}
+
+/* =====================================
+   التفاعل باللمس
+   إصبع واحد:
+   أفقي = Y
+   رأسي = X
+
+   إصبعان:
+   تغيير المسافة = تكبير وتصغير
+   لف الإصبعين = دوران حول Z
+===================================== */
+
+function attachTouchControls() {
+    if (!scene || !scene.canvas) return;
+
+    const canvas = scene.canvas;
+
+    canvas.style.touchAction = "none";
+
+    canvas.addEventListener("pointerdown", event => {
+        activePointers.set(event.pointerId, {
+            x: event.clientX,
+            y: event.clientY
+        });
+
+        if (activePointers.size === 2) {
+            lastPinchDistance = getPointerDistance();
+            lastPinchAngle = getPointerAngle();
+        }
+
+        if (canvas.setPointerCapture) {
+            try {
+                canvas.setPointerCapture(event.pointerId);
+            } catch(e) {}
+        }
+
+        event.preventDefault();
+    }, { passive: false });
+
+    canvas.addEventListener("pointermove", event => {
+        if (!activePointers.has(event.pointerId)) return;
+
+        const previous = activePointers.get(event.pointerId);
+
+        activePointers.set(event.pointerId, {
+            x: event.clientX,
+            y: event.clientY
+        });
+
+        if (selectedIndex >= 0) {
+
+            if (activePointers.size === 1) {
+                const deltaX = event.clientX - previous.x;
+                const deltaY = event.clientY - previous.y;
+
+                if (Math.abs(deltaX) > 0.2) {
+                    rotateModel("y", deltaX * 0.7);
+                }
+
+                if (Math.abs(deltaY) > 0.2) {
+                    rotateModel("x", -deltaY * 0.7);
+                }
+
+            } else if (activePointers.size === 2) {
+
+                const newDistance = getPointerDistance();
+                const newAngle = getPointerAngle();
+
+                /* التكبير والتصغير */
+                if (lastPinchDistance > 0) {
+                    const difference =
+                        newDistance - lastPinchDistance;
+
+                    if (difference > 1.5) {
+                        scaleModel(1.02);
+                    } else if (difference < -1.5) {
+                        scaleModel(0.98);
+                    }
+                }
+
+                /* الإمالة حول المحور Z */
+                if (lastPinchAngle !== 0 || newAngle !== 0) {
+                    const angleDifference =
+                        normalizeAngleDifference(
+                            newAngle - lastPinchAngle
+                        );
+
+                    if (Math.abs(angleDifference) > 0.3) {
+                        rotateModel("z", angleDifference);
+                    }
+                }
+
+                lastPinchDistance = newDistance;
+                lastPinchAngle = newAngle;
+            }
+        }
+
+        event.preventDefault();
+    }, { passive: false });
+
+    function removePointer(event) {
+        activePointers.delete(event.pointerId);
+
+        if (activePointers.size < 2) {
+            lastPinchDistance = 0;
+            lastPinchAngle = 0;
+        }
+    }
+
+    canvas.addEventListener("pointerup", removePointer);
+    canvas.addEventListener("pointercancel", removePointer);
+    canvas.addEventListener("lostpointercapture", removePointer);
+}
+
+/* =====================================
+   الحالة وإيقاف البيئة
+===================================== */
+
+function setStatus(message) {
+    document.getElementById("status").textContent = message;
+}
+
+async function stopAR() {
+    try {
+        if (arSystem) {
+            await arSystem.stop();
+        }
+    } catch(error) {
+        console.warn("Stop AR warning:", error);
+    }
+
+    activePointers.clear();
+
+    isStarted = false;
+    selectedIndex = -1;
+    targetVisible = [false, false, false, false];
+
+    document.getElementById("arScene").innerHTML = "";
+
+    document.getElementById("app").style.display = "none";
+    document.getElementById("startScreen").style.display = "flex";
+
+    document.getElementById("infoPanel").style.display = "none";
+    document.getElementById("activityModal").style.display = "none";
+    document.getElementById("loadingMessage").style.display = "none";
+
+    document.getElementById("selectedName").textContent =
+        "لم يتم اكتشاف علامة بعد";
+
+    document.querySelectorAll(".model-button").forEach(
+        button => button.classList.remove("active")
+    );
+
+    scene = null;
+    arSystem = null;
+    targetEntities = [];
+
+    setStatus("تم إيقاف البيئة.");
+}
+
+</script>
+
+</body>
+</html>
