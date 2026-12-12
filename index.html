@@ -490,6 +490,8 @@ AFRAME.registerComponent("fit-model", {
             const object = this.el.getObject3D("mesh");
             if (!object) return;
 
+            object.updateMatrixWorld(true);
+
             const box = new THREE.Box3().setFromObject(object);
             const size = new THREE.Vector3();
 
@@ -520,7 +522,14 @@ AFRAME.registerComponent("fit-model", {
             object.position.y -= center.y;
             object.position.z -= center.z;
 
-            console.log("Model normalized:", this.el.id);
+            object.updateMatrixWorld(true);
+
+            console.log(
+                "Model normalized:",
+                this.el.id,
+                "Target size:",
+                this.data.target
+            );
         });
 
         this.el.addEventListener("model-error", event => {
@@ -576,7 +585,8 @@ function createScene() {
         <!-- العلامة الثانية: الأهرامات -->
         <a-entity id="target1" mindar-image-target="targetIndex: 1">
           <a-entity id="model1" class="ar-model" position="0 0 0">
-            <a-gltf-model src="#assetPyramids" fit-model="target: 0.45"></a-gltf-model>
+            <!-- تصغير الحجم الأساسي للهرم وحده -->
+            <a-gltf-model src="#assetPyramids" fit-model="target: 0.12"></a-gltf-model>
           </a-entity>
         </a-entity>
 
@@ -855,8 +865,14 @@ function scaleModel(factor) {
 
     const current = entity.object3D.scale.x;
 
+    /*
+       تم خفض الحد الأدنى من 0.2 إلى 0.05
+       للسماح بتصغير المجسم بدرجة أكبر.
+       حجم الهرم الأساسي أصغر بالفعل من خلال fit-model.
+    */
+
     const next = Math.max(
-        0.2,
+        0.05,
         Math.min(5, current * factor)
     );
 
